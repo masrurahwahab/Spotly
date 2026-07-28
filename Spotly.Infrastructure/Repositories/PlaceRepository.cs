@@ -25,9 +25,7 @@ public class PlaceRepository : IPlaceRepository
 
     public Task<Place?> FindDuplicateAsync(string name, Point location, double distanceMeters, double similarityThreshold)
     {
-        // Require PostGIS extension and pg_trgm for this query
-        // ST_DWithin does geographic distance for geography columns
-        // similarity is from pg_trgm
+        
         return _context.Places
             .Where(p => p.Location.IsWithinDistance(location, distanceMeters))
             .Where(p => EF.Functions.TrigramsSimilarity(p.Name, name) > similarityThreshold)
