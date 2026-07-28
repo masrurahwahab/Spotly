@@ -15,7 +15,7 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasPostgresExtension("postgis");
-        modelBuilder.HasPostgresExtension("pg_trgm"); // Required for similarity search
+        modelBuilder.HasPostgresExtension("pg_trgm"); 
 
         modelBuilder.Entity<User>(entity =>
         {
@@ -32,13 +32,13 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Category).IsRequired();
             
-            // Geography type, SRID 4326
+            
             entity.Property(e => e.Location).HasColumnType("geography(Point, 4326)");
             
-            // GiST index on location for fast spatial queries
+           
             entity.HasIndex(e => e.Location).HasMethod("gist");
             
-            // Trigram index on name for fast similarity queries
+            
             entity.HasIndex(e => e.Name).HasMethod("gin").HasOperators("gin_trgm_ops");
 
             entity.HasOne(e => e.Creator)
