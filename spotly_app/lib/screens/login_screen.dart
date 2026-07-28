@@ -17,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authService = AuthService();
-  final _googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
 
   bool _obscurePassword = true;
   bool _rememberMe = false;
@@ -65,7 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleGoogleLogin() async {
     setState(() => _isLoading = true);
     try {
-      final account = await _googleSignIn.signIn();
+      final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+      final account = await googleSignIn.signIn();
       if (account != null) {
         final auth = await account.authentication;
         await _authService.googleLogin(idToken: auth.idToken!);
