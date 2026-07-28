@@ -105,9 +105,7 @@ public class AuthService : IAuthService
 
     public Task<AuthResponse> AppleLoginAsync(ExternalLoginRequest request)
     {
-        // Placeholder for Apple verification
-        // In production, use a library or manual JWT verification with Apple's public keys
-        // For now, we'll simulate it to focus on the flow
+        
         throw new NotImplementedException("Apple authentication verification is not yet implemented.");
     }
 
@@ -123,13 +121,13 @@ public class AuthService : IAuthService
 
         if (storedToken.RevokedAt != null || storedToken.IsExpired)
         {
-            // Token reuse detected or expired, revoke all tokens for this user
+           
             await _refreshTokenRepository.RevokeAllForUserAsync(storedToken.UserId);
             await _refreshTokenRepository.SaveChangesAsync();
             throw new UnauthorizedException("Invalid refresh token");
         }
 
-        // Revoke current token
+      
         storedToken.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(storedToken);
 
