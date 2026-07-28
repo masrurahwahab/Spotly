@@ -1,0 +1,29 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+#
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spotly.Api", "Spotly.Api\Spotly.Api.csproj", "{5231587A-E52A-41B5-A2A4-D81679436CB1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spotly.Core", "Spotly.Core\Spotly.Core.csproj", "{D9F0DE66-E289-4C41-A7E0-39AE8D38358D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spotly.Infrastructure", "Spotly.Infrastructure\Spotly.Infrastructure.csproj", "{78C89333-AFFF-4DBA-88F9-7E2916EC8DBF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5231587A-E52A-41B5-A2A4-D81679436CB1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5231587A-E52A-41B5-A2A4-D81679436CB1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5231587A-E52A-41B5-A2A4-D81679436CB1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5231587A-E52A-41B5-A2A4-D81679436CB1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D9F0DE66-E289-4C41-A7E0-39AE8D38358D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D9F0DE66-E289-4C41-A7E0-39AE8D38358D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D9F0DE66-E289-4C41-A7E0-39AE8D38358D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D9F0DE66-E289-4C41-A7E0-39AE8D38358D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78C89333-AFFF-4DBA-88F9-7E2916EC8DBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78C89333-AFFF-4DBA-88F9-7E2916EC8DBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78C89333-AFFF-4DBA-88F9-7E2916EC8DBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78C89333-AFFF-4DBA-88F9-7E2916EC8DBF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
