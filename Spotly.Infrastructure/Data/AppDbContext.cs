@@ -44,7 +44,11 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Category).IsRequired();
             
+<<<<<<< HEAD
             
+=======
+           
+>>>>>>> f75efdc4971c21d83d1e11fb915c235051d3bd78
             entity.Property(e => e.Location).HasColumnType("geography(Point, 4326)");
             
             

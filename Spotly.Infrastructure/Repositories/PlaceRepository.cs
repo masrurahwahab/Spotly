@@ -42,6 +42,10 @@ public partial class PlaceRepository : IPlaceRepository
 
     public Task<Place?> FindDuplicateAsync(string name, Point location, double distanceMeters, double similarityThreshold)
     {
+<<<<<<< HEAD
+=======
+        
+>>>>>>> f75efdc4971c21d83d1e11fb915c235051d3bd78
         return _context.Places
             .Where(p => p.Location.IsWithinDistance(location, distanceMeters))
             .Where(p => EF.Functions.TrigramsSimilarity(p.Name, name) > similarityThreshold)
