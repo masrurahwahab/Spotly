@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Spotly.Core.Entities;
 
@@ -10,9 +11,14 @@ public class User
     public string DisplayName { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public string? Bio { get; set; }
-    public bool IsPrivate { get; set; } = false;
-    public string Role { get; set; } = "user"; // "user" | "mod" | "admin"
+    public bool IsProfilePublic { get; set; } = true;
+    public string Role { get; set; } = "user"; 
     public string? GoogleId { get; set; }
-    public string? AppleId { get; set; }
+    public bool IsBanned { get; set; }
+    public DateTime? BannedAt { get; set; }
+    public string? BanReason { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    
+    public string? PersonalityTagsJson { get; set; }
 }

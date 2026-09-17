@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
-import 'home_screen.dart';
+import 'admin_dashboard_screen.dart';
+import 'main_shell.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -42,8 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       if (mounted) {
+        final role = await _authService.getUserRole();
+        final isAdmin = _authService.isAdminRole(role);
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => isAdmin ? const AdminDashboardScreen() : const MainShell()),
         );
       }
     } catch (e) {
@@ -64,40 +66,24 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleGoogleLogin() async {
     setState(() => _isLoading = true);
     try {
-      final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+      final googleSignIn = GoogleSignIn(
+        clientId: '649244593758-sr4cnbnb9iv4la7alv7teiho0bd2kbuv.apps.googleusercontent.com',
+        scopes: ['email', 'profile'],
+      );
       final account = await googleSignIn.signIn();
       if (account != null) {
         final auth = await account.authentication;
         await _authService.googleLogin(idToken: auth.idToken!);
         if (mounted) {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+          final role = await _authService.getUserRole();
+          final isAdmin = _authService.isAdminRole(role);
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => isAdmin ? const AdminDashboardScreen() : const MainShell()),
+          );
         }
       }
     } catch (e) {
       if (mounted) setState(() => _errorMessage = 'Google sign-in failed: ${e.toString()}');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _handleAppleLogin() async {
-    setState(() => _isLoading = true);
-    try {
-      final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-      );
-      await _authService.appleLogin(
-        idToken: credential.identityToken!,
-        displayName: credential.givenName != null ? '${credential.givenName} ${credential.familyName}' : null,
-      );
-      if (mounted) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-      }
-    } catch (e) {
-      if (mounted) setState(() => _errorMessage = 'Apple sign-in failed: ${e.toString()}');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -166,12 +152,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 20),
 
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text('Password', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                            GestureDetector(
-                              onTap: () {}, // Forgot password action
-                              child: const Text('Forgot Password?', style: TextStyle(color: SpotlyTheme.brandLavender, fontSize: 12)),
+                            const Spacer(),
+                            Flexible(
+                              child: GestureDetector(
+                                onTap: () {}, // Forgot password action
+                                child: const Text(
+                                  'Forgot Password?',
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(color: SpotlyTheme.brandLavender, fontSize: 12),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -212,7 +204,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Text('Remember this device', style: TextStyle(color: Colors.white.withOpacity(0.8))),
+                            Flexible(
+                              child: Text(
+                                'Remember this device',
+                                style: TextStyle(color: Colors.white.withOpacity(0.8)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -248,15 +246,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: const Text('Google'),
                               ),
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _isLoading ? null : _handleAppleLogin,
-                                style: SpotlyTheme.socialButton,
-                                icon: const Icon(Icons.apple, size: 24),
-                                label: const Text('Apple'),
-                              ),
-                            ),
                           ],
                         ),
                       ],
@@ -267,7 +256,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('New to the neighborhood? ', style: TextStyle(color: Colors.white.withOpacity(0.7))),
+                      Flexible(
+                        child: Text(
+                          'New to the neighborhood? ',
+                          style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       GestureDetector(
                         onTap: () {
                           Navigator.of(context).push(

@@ -14,10 +14,12 @@ namespace Spotly.Api.Controllers;
 public class PlacesController : ControllerBase
 {
     private readonly IPlaceService _placeService;
+    private readonly IVisitedPlaceService _visitedPlaceService;
 
-    public PlacesController(IPlaceService placeService)
+    public PlacesController(IPlaceService placeService, IVisitedPlaceService visitedPlaceService)
     {
         _placeService = placeService;
+        _visitedPlaceService = visitedPlaceService;
     }
 
     [HttpPost]
@@ -32,7 +34,8 @@ public class PlacesController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GetPlace(Guid id)
     {
-        var response = await _placeService.GetPlaceAsync(id);
+        var requesterId = TryGetUserId();
+        var response = await _placeService.GetPlaceAsync(id, requesterId);
         return Ok(response);
     }
 
@@ -45,10 +48,33 @@ public class PlacesController : ControllerBase
         return Ok(response);
     }
 
+    [HttpPost("{id:guid}/visit")]
+    public async Task<IActionResult> MarkVisited(Guid id)
+    {
+        var userId = GetUserId();
+        await _visitedPlaceService.MarkVisitedAsync(userId, id);
+        return Ok(new { message = "marked as visited" });
+    }
+
+    [HttpDelete("{id:guid}/visit")]
+    public async Task<IActionResult> UnmarkVisited(Guid id)
+    {
+        var userId = GetUserId();
+        await _visitedPlaceService.UnmarkVisitedAsync(userId, id);
+        return Ok(new { message = "marked as visited" });
+    }
+
     private Guid GetUserId()
     {
         var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         return Guid.TryParse(userIdString, out var userId) ? userId : Guid.Empty;
+    }
+
+    private Guid? TryGetUserId()
+    {
+        var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (Guid.TryParse(userIdString, out var userId)) return userId;
+        return null;
     }
 
     private string GetUserRole()

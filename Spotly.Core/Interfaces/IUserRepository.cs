@@ -9,7 +9,6 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(Guid id);
     Task<User?> GetByEmailAsync(string email);
     Task<User?> GetByGoogleIdAsync(string googleId);
-    Task<User?> GetByAppleIdAsync(string appleId);
     Task AddAsync(User user);
     Task SaveChangesAsync();
 }

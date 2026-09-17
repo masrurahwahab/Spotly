@@ -103,14 +103,6 @@ public class AuthService : IAuthService
         return await GenerateAuthResponseAsync(user);
     }
 
-    public Task<AuthResponse> AppleLoginAsync(ExternalLoginRequest request)
-    {
-        // Placeholder for Apple verification
-        // In production, use a library or manual JWT verification with Apple's public keys
-        // For now, we'll simulate it to focus on the flow
-        throw new NotImplementedException("Apple authentication verification is not yet implemented.");
-    }
-
     public async Task<AuthResponse> RefreshAsync(RefreshRequest request)
     {
         var hashedToken = _jwtProvider.HashToken(request.RefreshToken);
@@ -123,13 +115,13 @@ public class AuthService : IAuthService
 
         if (storedToken.RevokedAt != null || storedToken.IsExpired)
         {
-            // Token reuse detected or expired, revoke all tokens for this user
+            
             await _refreshTokenRepository.RevokeAllForUserAsync(storedToken.UserId);
             await _refreshTokenRepository.SaveChangesAsync();
             throw new UnauthorizedException("Invalid refresh token");
         }
 
-        // Revoke current token
+        
         storedToken.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(storedToken);
 
@@ -140,6 +132,28 @@ public class AuthService : IAuthService
         }
  
         return await GenerateAuthResponseAsync(user);
+    }
+
+    public async Task ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if (user == null)
+        {
+            throw new UnauthorizedException("User not found");
+        }
+
+        if (string.IsNullOrWhiteSpace(newPassword))
+        {
+            throw new ConflictException("New password cannot be empty");
+        }
+
+        if (!string.IsNullOrEmpty(user.PasswordHash) && !_passwordHasher.VerifyPassword(currentPassword, user.PasswordHash))
+        {
+            throw new UnauthorizedException("Current password is incorrect");
+        }
+
+        user.PasswordHash = _passwordHasher.HashPassword(newPassword);
+        await _userRepository.SaveChangesAsync();
     }
 
     private async Task<AuthResponse> GenerateAuthResponseAsync(User user)
@@ -163,7 +177,8 @@ public class AuthService : IAuthService
             UserId = user.Id,
             AccessToken = accessToken,
             RefreshToken = refreshTokenStr,
-            ExpiresIn = expiresIn
+            ExpiresIn = expiresIn,
+            Role = user.Role
         };
     }
 }

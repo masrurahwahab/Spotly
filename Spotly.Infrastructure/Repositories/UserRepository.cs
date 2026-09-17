@@ -31,11 +31,6 @@ public class UserRepository : IUserRepository
         return _context.Users.FirstOrDefaultAsync(u => u.GoogleId == googleId);
     }
 
-    public Task<User?> GetByAppleIdAsync(string appleId)
-    {
-        return _context.Users.FirstOrDefaultAsync(u => u.AppleId == appleId);
-    }
-
     public async Task AddAsync(User user)
     {
         await _context.Users.AddAsync(user);

@@ -1,20 +1,33 @@
 using System;
+using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using NetTopologySuite.Geometries;
+using Spotly.Core.DTOs;
 using Spotly.Core.DTOs.Places;
 using Spotly.Core.Entities;
 using Spotly.Core.Exceptions;
+using Spotly.Core.Helpers;
 using Spotly.Core.Interfaces;
+using Spotly.Core.Settings;
 
 namespace Spotly.Core.Services;
 
 public class PlaceService : IPlaceService
 {
     private readonly IPlaceRepository _placeRepository;
+    private readonly IReviewRepository _reviewRepository;
+    private readonly string _cdnBaseUrl;
 
-    public PlaceService(IPlaceRepository placeRepository)
+    public PlaceService(
+        IPlaceRepository placeRepository,
+        IReviewRepository reviewRepository,
+        IOptions<ObjectStorageSettings> settings)
     {
         _placeRepository = placeRepository;
+        _reviewRepository = reviewRepository;
+        _cdnBaseUrl = settings.Value.PublicCdnBaseUrl;
     }
 
     public async Task<PlaceResponse> CreatePlaceAsync(CreatePlaceRequest request, Guid userId)
@@ -34,24 +47,27 @@ public class PlaceService : IPlaceService
             Description = request.Description,
             Address = request.Address,
             Location = location,
-            CreatedBy = userId
+            CreatedBy = userId,
+            Tags = request.Tags
         };
 
         await _placeRepository.AddAsync(place);
         await _placeRepository.SaveChangesAsync();
 
-        return MapToResponse(place);
+        return MapToResponse(place, new List<TopReviewDto>());
     }
 
-    public async Task<PlaceResponse> GetPlaceAsync(Guid id)
+    public async Task<PlaceResponse> GetPlaceAsync(Guid id, Guid? requesterId = null)
     {
-        var place = await _placeRepository.GetByIdAsync(id);
+        var place = await _placeRepository.GetByIdDetailedAsync(id, requesterId);
         if (place == null)
         {
             throw new NotFoundException("Place not found");
         }
 
-        return MapToResponse(place);
+        var topReviews = await _reviewRepository.GetTopReviewsAsync(id, 2);
+
+        return MapToResponse(place, topReviews);
     }
 
     public async Task<PlaceResponse> UpdatePlaceAsync(Guid id, UpdatePlaceRequest request, Guid userId, string userRole)
@@ -80,10 +96,10 @@ public class PlaceService : IPlaceService
         await _placeRepository.UpdateAsync(place);
         await _placeRepository.SaveChangesAsync();
 
-        return MapToResponse(place);
+        return MapToResponse(place, new List<TopReviewDto>());
     }
 
-    private static PlaceResponse MapToResponse(Place place)
+    private PlaceResponse MapToResponse(Place place, List<TopReviewDto> topReviews)
     {
         return new PlaceResponse
         {
@@ -92,12 +108,22 @@ public class PlaceService : IPlaceService
             Category = place.Category,
             Description = place.Description,
             Address = place.Address,
+            Area = place.Area,
             Lat = place.Location.Y,
             Lng = place.Location.X,
             AvgRating = place.AvgRating,
             ReviewCount = place.ReviewCount,
             CreatedBy = place.CreatedBy,
-            CreatedAt = place.CreatedAt
+            CreatedAt = place.CreatedAt,
+            Tags = place.Tags,
+            ThumbnailUrl = MediaUrl.Resolve(_cdnBaseUrl, place.ThumbnailUrl),
+            Photos = place.Photos.Select(p => MediaUrl.Resolve(_cdnBaseUrl, p.FileKey) ?? string.Empty).ToList(),
+            Highlights = place.Highlights.Select(h => new PlaceHighlightDto
+            {
+                Icon = h.Icon,
+                Label = h.Label
+            }).ToList(),
+            TopReviews = topReviews
         };
     }
 }

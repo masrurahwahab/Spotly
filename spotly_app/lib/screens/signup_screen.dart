@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
-import 'home_screen.dart';
+import 'admin_dashboard_screen.dart';
+import 'main_shell.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,23 +31,31 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  bool _validateForm() {
-    final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-    Map<String, String> errors = {};
-
-    if (name.isEmpty) errors['displayName'] = 'Full Name is required';
-    if (email.isEmpty || !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email)) {
-      errors['email'] = 'Valid email is required';
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _isLoading = true);
+    try {
+      final googleSignIn = GoogleSignIn(
+        clientId: '649244593758-sr4cnbnb9iv4la7alv7teiho0bd2kbuv.apps.googleusercontent.com',
+        scopes: ['email', 'profile'],
+      );
+      final account = await googleSignIn.signIn();
+      if (account != null) {
+        final auth = await account.authentication;
+        await _authService.googleLogin(idToken: auth.idToken!);
+        if (mounted) {
+          final role = await _authService.getUserRole();
+          final isAdmin = _authService.isAdminRole(role);
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => isAdmin ? const AdminDashboardScreen() : const MainShell()),
+            (route) => false,
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) setState(() => _errorMessage = 'Google sign-up failed: ${e.toString()}');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-    if (password.length < 8) errors['password'] = 'Password must be at least 8 characters';
-
-    setState(() {
-      _fieldErrors = errors.isNotEmpty ? errors : null;
-    });
-
-    return errors.isEmpty;
   }
 
   Future<void> _handleSignup() async {
@@ -64,8 +74,10 @@ class _SignupScreenState extends State<SignupScreen> {
         displayName: _nameController.text.trim(),
       );
       if (mounted) {
+        final role = await _authService.getUserRole();
+        final isAdmin = _authService.isAdminRole(role);
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => isAdmin ? const AdminDashboardScreen() : const MainShell()),
           (route) => false,
         );
       }
@@ -92,10 +104,23 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  void _showComingSoon() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Coming soon')),
-    );
+  bool _validateForm() {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    Map<String, String> errors = {};
+
+    if (name.isEmpty) errors['displayName'] = 'Full Name is required';
+    if (email.isEmpty || !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email)) {
+      errors['email'] = 'Valid email is required';
+    }
+    if (password.length < 8) errors['password'] = 'Password must be at least 8 characters';
+
+    setState(() {
+      _fieldErrors = errors.isNotEmpty ? errors : null;
+    });
+
+    return errors.isEmpty;
   }
 
   @override
@@ -110,7 +135,6 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo / Wordmark
                   const Text(
                     'Spotly',
                     style: TextStyle(
@@ -130,7 +154,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 48),
 
-                  // Card Container
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: SpotlyTheme.cardDecoration,
@@ -242,19 +265,10 @@ class _SignupScreenState extends State<SignupScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: _showComingSoon,
+                                onPressed: _isLoading ? null : _handleGoogleLogin,
                                 style: SpotlyTheme.socialButton,
                                 icon: const Icon(Icons.g_mobiledata, size: 24),
                                 label: const Text('Google'),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _showComingSoon,
-                                style: SpotlyTheme.socialButton,
-                                icon: const Icon(Icons.apple, size: 24),
-                                label: const Text('Apple'),
                               ),
                             ),
                           ],
@@ -279,22 +293,6 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: () {},
-                        child: Text('Terms of Service', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12, decoration: TextDecoration.underline)),
-                      ),
-                      Text('  and  ', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12)),
-                      GestureDetector(
-                        onTap: () {},
-                        child: Text('Privacy Policy', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12, decoration: TextDecoration.underline)),
-                      ),
-                    ],
-                  )
                 ],
               ),
             ),

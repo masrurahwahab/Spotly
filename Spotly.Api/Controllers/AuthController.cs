@@ -37,13 +37,6 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
-    [HttpPost("apple")]
-    public async Task<IActionResult> AppleLogin(ExternalLoginRequest request)
-    {
-        var response = await _authService.AppleLoginAsync(request);
-        return Ok(response);
-    }
-
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(RefreshRequest request)
     {

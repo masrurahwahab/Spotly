@@ -8,6 +8,6 @@ public interface IAuthService
     Task<AuthResponse> RegisterAsync(RegisterRequest request);
     Task<AuthResponse> LoginAsync(LoginRequest request);
     Task<AuthResponse> GoogleLoginAsync(ExternalLoginRequest request);
-    Task<AuthResponse> AppleLoginAsync(ExternalLoginRequest request);
     Task<AuthResponse> RefreshAsync(RefreshRequest request);
+    Task ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
 }

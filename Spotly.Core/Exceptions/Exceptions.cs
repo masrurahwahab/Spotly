@@ -35,6 +35,11 @@ public class UnauthorizedException : SpotlyException
     public UnauthorizedException(string message) : base(message, "unauthorized", HttpStatusCode.Unauthorized) { }
 }
 
+public class BadRequestException : SpotlyException
+{
+    public BadRequestException(string message) : base(message, "bad_request", HttpStatusCode.BadRequest) { }
+}
+
 public class ForbiddenException : SpotlyException
 {
     public ForbiddenException(string message) : base(message, "forbidden", HttpStatusCode.Forbidden) { }
