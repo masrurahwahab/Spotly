@@ -103,15 +103,13 @@ public class AuthService : IAuthService
         return await GenerateAuthResponseAsync(user);
     }
 
-<<<<<<< HEAD
-=======
     public Task<AuthResponse> AppleLoginAsync(ExternalLoginRequest request)
     {
        
         throw new NotImplementedException("Apple authentication verification is not yet implemented.");
     }
 
->>>>>>> f75efdc4971c21d83d1e11fb915c235051d3bd78
+
     public async Task<AuthResponse> RefreshAsync(RefreshRequest request)
     {
         var hashedToken = _jwtProvider.HashToken(request.RefreshToken);
@@ -130,11 +128,6 @@ public class AuthService : IAuthService
             throw new UnauthorizedException("Invalid refresh token");
         }
 
-<<<<<<< HEAD
-        
-=======
-       
->>>>>>> f75efdc4971c21d83d1e11fb915c235051d3bd78
         storedToken.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(storedToken);
 
